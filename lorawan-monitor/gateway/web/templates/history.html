@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Histórico – LoRaWAN Monitor{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Histórico de Lecturas</h1>
+</div>
+
+<div class="controls card">
+    <label for="nodeSelect">Nodo:</label>
+    <select id="nodeSelect"></select>
+
+    <label for="fromDate">Desde:</label>
+    <input type="datetime-local" id="fromDate">
+
+    <label for="toDate">Hasta:</label>
+    <input type="datetime-local" id="toDate">
+
+    <label for="limitInput">Límite:</label>
+    <input type="number" id="limitInput" value="100" min="1" max="1000" style="width:80px">
+
+    <button id="searchBtn" class="btn-primary">Buscar</button>
+    <button id="exportBtn" class="btn-secondary">Exportar CSV</button>
+</div>
+
+<div class="card">
+    <div class="table-wrapper">
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Temp (°C)</th>
+                    <th>Hum (%)</th>
+                    <th>RSSI (dBm)</th>
+                    <th>SNR (dB)</th>
+                    <th>SEQ</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="6" class="empty-msg">Realiza una búsqueda para ver datos</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div id="rowCount" class="row-count"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadNodes() {
+    const res = await fetch('/api/nodes');
+    const nodes = await res.json();
+    const sel = document.getElementById('nodeSelect');
+    sel.innerHTML = nodes.map(n => `<option value="${n.id}">${n.name} (${n.id})</option>`).join('');
+}
+
+async function search() {
+    const nodeId = document.getElementById('nodeSelect').value;
+    const from   = document.getElementById('fromDate').value;
+    const to     = document.getElementById('toDate').value;
+    const limit  = document.getElementById('limitInput').value;
+
+    let url = `/api/readings/${nodeId}?limit=${limit}`;
+    if (from) url += `&from=${new Date(from).toISOString()}`;
+    if (to)   url += `&to=${new Date(to).toISOString()}`;
+
+    const res  = await fetch(url);
+    const data = await res.json();
+    const tbody = document.getElementById('tableBody');
+
+    if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-msg">Sin datos en el rango seleccionado</td></tr>';
+        document.getElementById('rowCount').textContent = '';
+        return;
+    }
+
+    tbody.innerHTML = data.map(r => `
+        <tr>
+            <td>${new Date(r.timestamp).toLocaleString('es-MX')}</td>
+            <td>${r.temperature?.toFixed(1) ?? '—'}</td>
+            <td>${r.humidity?.toFixed(1) ?? '—'}</td>
+            <td>${r.rssi ?? '—'}</td>
+            <td>${r.snr?.toFixed(1) ?? '—'}</td>
+            <td>${r.seq ?? '—'}</td>
+        </tr>
+    `).join('');
+    document.getElementById('rowCount').textContent = `${data.length} registros`;
+}
+
+function exportCsv() {
+    const nodeId = document.getElementById('nodeSelect').value;
+    const from   = document.getElementById('fromDate').value;
+    const to     = document.getElementById('toDate').value;
+    let url = `/api/export/${nodeId}?`;
+    if (from) url += `from=${new Date(from).toISOString()}&`;
+    if (to)   url += `to=${new Date(to).toISOString()}`;
+    window.location.href = url;
+}
+
+document.getElementById('searchBtn').addEventListener('click', search);
+document.getElementById('exportBtn').addEventListener('click', exportCsv);
+loadNodes();
+</script>
+{% endblock %}

@@ -1,0 +1,4 @@
+RPi.GPIO>=0.7.1
+spidev>=3.6
+adafruit-circuitpython-dht>=3.7.8
+pymodbus>=3.5.0

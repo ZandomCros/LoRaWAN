@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LoRaWAN Monitor – FIME UANL{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="nav-logo">&#128225;</span>
+            <span>LoRaWAN Monitor</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('main.index') }}" {% if request.endpoint == 'main.index' %}class="active"{% endif %}>Dashboard</a></li>
+            <li><a href="{{ url_for('main.charts') }}" {% if request.endpoint == 'main.charts' %}class="active"{% endif %}>Gráficos</a></li>
+            <li><a href="{{ url_for('main.history') }}" {% if request.endpoint == 'main.history' %}class="active"{% endif %}>Histórico</a></li>
+            <li><a href="{{ url_for('main.admin') }}" {% if request.endpoint == 'main.admin' %}class="active"{% endif %}>Admin</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>Sistema LoRaWAN Industrial · FIME UANL 2026 · Cristian A. Luna Pineda</p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

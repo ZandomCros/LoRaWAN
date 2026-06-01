@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Administración – LoRaWAN Monitor{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Administración de Nodos</h1>
+</div>
+
+<div class="card">
+    <h2>Registrar nuevo nodo</h2>
+    <form id="registerForm" class="form-grid">
+        <div class="form-group">
+            <label for="nodeId">ID del nodo</label>
+            <input type="text" id="nodeId" placeholder="NODE_01" required>
+        </div>
+        <div class="form-group">
+            <label for="nodeName">Nombre</label>
+            <input type="text" id="nodeName" placeholder="Sensor Planta A" required>
+        </div>
+        <div class="form-group">
+            <label for="nodeLocation">Ubicación</label>
+            <input type="text" id="nodeLocation" placeholder="Línea de producción 1">
+        </div>
+        <button type="submit" class="btn-primary">Registrar</button>
+    </form>
+    <div id="formMsg" class="form-msg"></div>
+</div>
+
+<div class="card">
+    <h2>Nodos registrados</h2>
+    <div id="deviceList" class="device-list">Cargando...</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadDevices() {
+    const res  = await fetch('/api/nodes');
+    const nodes = await res.json();
+    const container = document.getElementById('deviceList');
+
+    if (!nodes.length) {
+        container.innerHTML = '<p class="empty-msg">No hay nodos registrados.</p>';
+        return;
+    }
+
+    container.innerHTML = nodes.map(n => `
+        <div class="device-item">
+            <div class="device-info">
+                <strong>${n.name}</strong> <code>${n.id}</code>
+                <span class="device-location">${n.location || '—'}</span>
+            </div>
+            <div class="device-actions">
+                <span class="status-badge ${n.is_active ? 'active' : 'inactive'}">
+                    ${n.is_active ? 'Activo' : 'Inactivo'}
+                </span>
+                <button class="btn-toggle btn-${n.is_active ? 'warn' : 'primary'}"
+                        onclick="toggleDevice('${n.id}', ${!n.is_active})">
+                    ${n.is_active ? 'Desactivar' : 'Activar'}
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function toggleDevice(nodeId, active) {
+    await fetch(`/api/nodes/${nodeId}/active`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active })
+    });
+    loadDevices();
+}
+
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('formMsg');
+    const body = {
+        id:       document.getElementById('nodeId').value.trim(),
+        name:     document.getElementById('nodeName').value.trim(),
+        location: document.getElementById('nodeLocation').value.trim(),
+    };
+    const res = await fetch('/api/nodes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    });
+    if (res.ok) {
+        msg.textContent = `Nodo "${body.id}" registrado correctamente.`;
+        msg.className = 'form-msg success';
+        e.target.reset();
+        loadDevices();
+    } else {
+        const err = await res.json();
+        msg.textContent = err.error || 'Error al registrar.';
+        msg.className = 'form-msg error';
+    }
+});
+
+loadDevices();
+</script>
+{% endblock %}
