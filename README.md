@@ -77,7 +77,7 @@ ls -la /dev/serial0
 ### 2. Nodo sensor
 
 ```bash
-cd node/
+cd lorawan-monitor/node/
 pip3 install -r requirements.txt
 python3 main.py
 ```
@@ -85,7 +85,7 @@ python3 main.py
 ### 3. Gateway
 
 ```bash
-cd gateway/
+cd lorawan-monitor/gateway/
 pip3 install -r requirements.txt
 sudo mkdir -p /var/lib/lorawan
 python3 main.py
@@ -96,7 +96,7 @@ Web UI disponible en: `http://<ip-gateway>:5000`
 ### 4. Instalar como servicio systemd (gateway)
 
 ```bash
-sudo cp gateway/lorawan-gateway.service /etc/systemd/system/
+sudo cp lorawan-monitor/gateway/lorawan-gateway.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable lorawan-gateway
 sudo systemctl start lorawan-gateway
@@ -106,28 +106,28 @@ sudo systemctl start lorawan-gateway
 
 ```bash
 # Generar datos simulados cada 5 segundos durante 5 minutos
-python tools/simulate_node.py --node-id NODE_SIM --interval 5 --duration 300 \
+python lorawan-monitor/tools/simulate_node.py --node-id NODE_SIM --interval 5 --duration 300 \
     --gateway-db /var/lib/lorawan/gateway.db
 
 # Inspeccionar la base de datos por consola
-python tools/db_viewer.py --db /var/lib/lorawan/gateway.db
+python lorawan-monitor/tools/db_viewer.py --db /var/lib/lorawan/gateway.db
 ```
 
 ## Tests
 
 ```bash
-pip install -r requirements-dev.txt
-pytest tests/ -v
+pip install -r lorawan-monitor/requirements-dev.txt
+pytest lorawan-monitor/tests/ -v
 ```
 
 ## Pruebas de campo (Tabla 5.1 del artículo)
 
 ```bash
 # En el nodo (TX):
-python tools/test_link.py --mode tx --count 5
+python lorawan-monitor/tools/test_link.py --mode tx --count 5
 
 # En el gateway (RX), guardar resultados:
-python tools/test_link.py --mode rx --count 5 --output resultados_100m.csv
+python lorawan-monitor/tools/test_link.py --mode rx --count 5 --output resultados_100m.csv
 ```
 
 Puntos de medición: 100 m, 300 m, 500 m, 750 m, 1000 m.
@@ -158,4 +158,4 @@ Puntos de medición: 100 m, 300 m, 500 m, 750 m, 1000 m.
 ## Licencia
 
 MIT License — Copyright (c) 2026 Cristian Alejandro Luna Pineda.  
-Ver [LICENSE](../LICENSE) para el texto completo.
+Ver [LICENSE](LICENSE) para el texto completo.
